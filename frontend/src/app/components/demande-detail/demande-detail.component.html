@@ -1,0 +1,157 @@
+<div class="container py-4">
+  @if (loading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2 text-muted">Chargement...</p>
+    </div>
+  } @else if (demande) {
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3>
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Demande <code>{{ demande.identifiant }}</code>
+          </h3>
+          <button class="btn btn-outline-secondary" (click)="router.navigate(['/dashboard'])">
+            <i class="bi bi-arrow-left me-1"></i> Retour
+          </button>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card mb-4">
+              <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Détails de la demande</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <strong>Type :</strong>
+                    <span class="badge ms-2" [class]="demande.typeDemande === 'AA' ? 'badge-type-absence' : 'badge-type-conges'">
+                      {{ demande.typeDemande === 'AA' ? 'Autorisation d\'Absence' : 'Conges' }}
+                    </span>
+                  </div>
+                  <div class="col-md-6">
+                    <strong>Statut demandeur :</strong>
+                    <span class="badge ms-2" [class]="getStatutClass(demande.statutDemandeur || '')">
+                      {{ getStatutLabel(demande.statutDemandeur || '') }}
+                    </span>
+                  </div>
+                  <div class="col-md-4">
+                    <strong>Nombre de jours :</strong> {{ demande.nombreJours }}
+                  </div>
+                  <div class="col-md-4">
+                    <strong>Date de début :</strong> {{ demande.dateDebut }}
+                  </div>
+                  <div class="col-md-4">
+                    <strong>Date de fin :</strong> {{ demande.dateFin }}
+                  </div>
+                  @if (demande.motif) {
+                    <div class="col-12">
+                      <strong>Motif :</strong>
+                      <p class="mt-1">{{ demande.motif }}</p>
+                    </div>
+                  }
+                  @if (demande.zoneJouissance) {
+                    <div class="col-12">
+                      <strong>Zone de jouissance :</strong> {{ demande.zoneJouissance }}
+                    </div>
+                  }
+                  <div class="col-12">
+                    <strong>Soumise le :</strong> {{ demande.dateSoumission | date:'dd/MM/yyyy HH:mm' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Informations du demandeur</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <strong>Nom complet :</strong> {{ demande.demandeurPrenom }} {{ demande.demandeurNom }}
+                  </div>
+                  <div class="col-md-6">
+                    <strong>Matricule :</strong> {{ demande.demandeurMatricule }}
+                  </div>
+                  <div class="col-md-6">
+                    <strong>Email :</strong> {{ demande.demandeurEmail }}
+                  </div>
+                  <div class="col-md-6">
+                    <strong>Rôle :</strong> {{ getRoleLabel(demande.demandeurRole || '') }}
+                  </div>
+                  @if (demande.demandeurDirection) {
+                    <div class="col-md-6">
+                      <strong>Direction :</strong> {{ demande.demandeurDirection }}
+                    </div>
+                  }
+                  @if (demande.demandeurService) {
+                    <div class="col-md-6">
+                      <strong>Service :</strong> {{ demande.demandeurService }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            @if (canValidate()) {
+              <div class="card mb-4 border-sky">
+                <div class="card-header card-header-validation">
+                  <h5 class="mb-0"><i class="bi bi-check2-square me-2"></i>Action de validation</h5>
+                </div>
+                <div class="card-body d-flex gap-2">
+                  <button class="btn btn-success btn-lg" (click)="valider('ACCEPTER')">
+                    <i class="bi bi-check-circle me-1"></i> Accepter
+                  </button>
+                  <button class="btn btn-danger btn-lg" (click)="valider('REJETER')">
+                    <i class="bi bi-x-circle me-1"></i> Rejeter
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Historique</h5>
+              </div>
+              <div class="card-body">
+                @if (historique.length === 0) {
+                  <p class="text-muted text-center">Aucune validation pour le moment</p>
+                } @else {
+                  <div class="timeline">
+                    @for (h of historique; track h.id) {
+                      <div class="timeline-item">
+                        <div class="timeline-dot" [class]="h.action === 'ACCEPTER' ? 'bg-success' : 'bg-danger'">
+                          <i class="bi" [class]="h.action === 'ACCEPTER' ? 'bi-check' : 'bi-x'"></i>
+                        </div>
+                        <div class="timeline-content">
+                          <div class="d-flex justify-content-between">
+                            <strong>{{ h.validateurPrenom }} {{ h.validateurNom }}</strong>
+                            <small class="text-muted">Étape {{ h.etape }}</small>
+                          </div>
+                          <div>
+                            <span class="badge" [class]="h.action === 'ACCEPTER' ? 'bg-success' : 'bg-danger'">
+                              {{ h.action === 'ACCEPTER' ? 'Acceptée' : 'Rejetée' }}
+                            </span>
+                          </div>
+                          @if (h.commentaire) {
+                            <p class="mt-1 mb-0 small text-muted">{{ h.commentaire }}</p>
+                          }
+                          <small class="text-muted">{{ h.dateAction | date:'dd/MM/yyyy HH:mm' }}</small>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

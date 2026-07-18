@@ -1,0 +1,94 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-nav">
+  <div class="container-fluid px-3">
+    <a class="navbar-brand d-flex align-items-center" routerLink="/dashboard" (click)="closeMenus()">
+      <div class="brand-logo">
+        <i class="bi bi-building"></i>
+      </div>
+      <div class="brand-text-wrap ms-2">
+        <span class="brand-text">SGDAC</span>
+        <span class="brand-subtitle d-none d-md-inline">DGSI - MEF</span>
+      </div>
+    </a>
+
+    <button class="navbar-toggler" type="button" (click)="toggleMenu('toggler')">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" [class.show]="openMenu === 'toggler'">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" (click)="closeMenus()">
+            <i class="bi bi-speedometer2 me-1"></i> Tableau de bord
+          </a>
+        </li>
+        @if (authService.isDemandeur() || authService.hasRole('ADMIN')) {
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" (click)="toggleMenu('demandes'); $event.stopPropagation()" style="cursor:pointer">
+              <i class="bi bi-plus-circle me-1"></i> Nouvelle Demande
+            </a>
+            @if (openMenu === 'demandes') {
+              <ul class="dropdown-menu show">
+                <li><a class="dropdown-item" routerLink="/demandes/nouvelle-aa" (click)="closeMenus()">
+                  <i class="bi bi-calendar-minus me-2"></i>Autorisation d'absence
+                </a></li>
+                <li><a class="dropdown-item" routerLink="/demandes/nouvelle-cg" (click)="closeMenus()">
+                  <i class="bi bi-calendar-event me-2"></i>Demande de conges
+                </a></li>
+              </ul>
+            }
+          </li>
+        }
+        @if (authService.isValidateur() || authService.hasRole('ADMIN')) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/validation" routerLinkActive="active" (click)="closeMenus()">
+              <i class="bi bi-check2-square me-1"></i> Validation
+            </a>
+          </li>
+        }
+        @if (authService.hasRole('ADMIN')) {
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" (click)="toggleMenu('admin'); $event.stopPropagation()" style="cursor:pointer">
+              <i class="bi bi-gear me-1"></i> Administration
+            </a>
+            @if (openMenu === 'admin') {
+              <ul class="dropdown-menu show">
+                <li><a class="dropdown-item" routerLink="/admin/utilisateurs" (click)="closeMenus()">
+                  <i class="bi bi-people me-2"></i>Utilisateurs
+                </a></li>
+                <li><a class="dropdown-item" routerLink="/admin/organigramme" (click)="closeMenus()">
+                  <i class="bi bi-diagram-3 me-2"></i>Organigramme
+                </a></li>
+                <li><a class="dropdown-item" routerLink="/admin/demandes" (click)="closeMenus()">
+                  <i class="bi bi-file-earmark-text me-2"></i>Toutes les demandes
+                </a></li>
+              </ul>
+            }
+          </li>
+        }
+      </ul>
+
+      <ul class="navbar-nav">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center" (click)="toggleMenu('user'); $event.stopPropagation()" style="cursor:pointer">
+            <div class="user-avatar me-2">
+              <i class="bi bi-person-fill"></i>
+            </div>
+            <span class="d-none d-md-inline">{{ currentUser?.prenom }} {{ currentUser?.nom }}</span>
+            <span class="badge bg-sky ms-2">{{ currentUser?.role }}</span>
+          </a>
+          @if (openMenu === 'user') {
+            <ul class="dropdown-menu dropdown-menu-end show">
+              <li><a class="dropdown-item" routerLink="/changer-mot-de-passe" (click)="closeMenus()">
+                <i class="bi bi-key me-2"></i>Changer mot de passe
+              </a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" (click)="logout()" style="cursor:pointer">
+                <i class="bi bi-box-arrow-right me-2"></i>Deconnexion
+              </a></li>
+            </ul>
+          }
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

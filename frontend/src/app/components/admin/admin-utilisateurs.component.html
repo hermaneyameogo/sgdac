@@ -1,0 +1,164 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people me-2"></i>Gestion des utilisateurs</h2>
+    <button class="btn btn-primary" (click)="openCreate()">
+      <i class="bi bi-plus-circle me-1"></i> Nouvel utilisateur
+    </button>
+  </div>
+
+  @if (showForm) {
+    <div class="card mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">{{ editingId ? 'Modifier' : 'Créer' }} un utilisateur</h5>
+      </div>
+      <div class="card-body">
+        <form (ngSubmit)="save()">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label">Nom *</label>
+              <input type="text" class="form-control" [(ngModel)]="form.nom" name="nom" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Prénom *</label>
+              <input type="text" class="form-control" [(ngModel)]="form.prenom" name="prenom" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Sexe *</label>
+              <select class="form-select" [(ngModel)]="form.sexe" name="sexe">
+                <option value="M">M</option>
+                <option value="F">F</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Matricule *</label>
+              <input type="text" class="form-control" [(ngModel)]="form.matricule" name="matricule" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Rôle *</label>
+              <select class="form-select" [(ngModel)]="form.role" name="role" required>
+                @for (r of roles; track r) {
+                  <option [value]="r">{{ getRoleLabel(r) }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Email *</label>
+              <input type="email" class="form-control" [(ngModel)]="form.email" name="email" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Téléphone *</label>
+              <input type="text" class="form-control" [(ngModel)]="form.telephone" name="telephone" required>
+            </div>
+            @if (!editingId) {
+              <div class="col-md-4">
+                <label class="form-label">Mot de passe</label>
+                <input type="text" class="form-control" [(ngModel)]="form.motDePasse" name="motDePasse" placeholder="password123 par défaut">
+              </div>
+            }
+            @if (needsDirection) {
+              <div class="col-md-4">
+                <label class="form-label">Direction</label>
+                <select class="form-select" [(ngModel)]="form.directionId" name="directionId">
+                  <option [ngValue]="null">-- Sélectionner --</option>
+                  @for (d of directions; track d.id) {
+                    <option [ngValue]="d.id">{{ d.nom }}</option>
+                  }
+                </select>
+              </div>
+            }
+            @if (needsService) {
+              <div class="col-md-4">
+                <label class="form-label">Service</label>
+                <select class="form-select" [(ngModel)]="form.serviceId" name="serviceId">
+                  <option [ngValue]="null">-- Sélectionner --</option>
+                  @for (s of filteredServices; track s.id) {
+                    <option [ngValue]="s.id">{{ s.nom }}</option>
+                  }
+                </select>
+              </div>
+            }
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i> {{ editingId ? 'Modifier' : 'Créer' }}
+            </button>
+            <button type="button" class="btn btn-outline-secondary" (click)="showForm = false">Annuler</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="filterRole">
+            <option value="">Tous les rôles</option>
+            @for (r of roles; track r) {
+              <option [value]="r">{{ getRoleLabel(r) }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+  } @else {
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Matricule</th>
+                <th>Nom complet</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Rôle</th>
+                <th>Direction/Service</th>
+                <th>État</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of filteredUtilisateurs; track u.id) {
+                <tr [class.table-secondary]="!u.actif">
+                  <td><code>{{ u.matricule }}</code></td>
+                  <td>{{ u.prenom }} {{ u.nom }}</td>
+                  <td>{{ u.email }}</td>
+                  <td>{{ u.telephone }}</td>
+                  <td><span class="badge bg-primary">{{ getRoleLabel(u.role) }}</span></td>
+                  <td>
+                    <small>
+                      @if (u.directionNom) { {{ u.directionNom }} }
+                      @if (u.serviceNom) { / {{ u.serviceNom }} }
+                    </small>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="u.actif ? 'bg-success' : 'bg-secondary'">
+                      {{ u.actif ? 'Actif' : 'Inactif' }}
+                    </span>
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(u)">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-warning me-1" (click)="resetPassword(u.id!)">
+                      <i class="bi bi-key"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" (click)="delete(u.id!)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,86 @@
+<div class="container py-4">
+  <h2 class="mb-4"><i class="bi bi-diagram-3 me-2"></i>Organigramme</h2>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between">
+          <h5 class="mb-0">Directions</h5>
+          <button class="btn btn-sm btn-light" (click)="openDirForm()"><i class="bi bi-plus"></i></button>
+        </div>
+        <div class="card-body">
+          @if (showDirForm) {
+            <form (ngSubmit)="saveDir()" class="mb-3 p-3 bg-light rounded">
+              <div class="row g-2">
+                <div class="col"><input class="form-control form-control-sm" [(ngModel)]="dirForm.nom" name="nom" placeholder="Nom" required></div>
+                <div class="col"><input class="form-control form-control-sm" [(ngModel)]="dirForm.abbreviation" name="abbr" placeholder="Abbr." required></div>
+                <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check"></i></button></div>
+                <div class="col-auto"><button type="button" class="btn btn-sm btn-outline-secondary" (click)="showDirForm=false"><i class="bi bi-x"></i></button></div>
+              </div>
+            </form>
+          }
+          <div class="list-group">
+            @for (d of directions; track d.id) {
+              <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ d.nom }}</strong>
+                  <span class="badge bg-secondary ms-2">{{ d.abbreviation }}</span>
+                </div>
+                <div>
+                  <button class="btn btn-sm btn-outline-primary me-1" (click)="editDir(d)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteDir(d.id!)"><i class="bi bi-trash"></i></button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between">
+          <h5 class="mb-0">Services</h5>
+          <button class="btn btn-sm btn-light" (click)="openSvcForm()"><i class="bi bi-plus"></i></button>
+        </div>
+        <div class="card-body">
+          @if (showSvcForm) {
+            <form (ngSubmit)="saveSvc()" class="mb-3 p-3 bg-light rounded">
+              <div class="row g-2">
+                <div class="col"><input class="form-control form-control-sm" [(ngModel)]="svcForm.nom" name="nom" placeholder="Nom" required></div>
+                <div class="col"><input class="form-control form-control-sm" [(ngModel)]="svcForm.abbreviation" name="abbr" placeholder="Abbr." required></div>
+                <div class="col">
+                  <select class="form-select form-select-sm" [(ngModel)]="svcForm.directionId" name="dirId">
+                    <option [ngValue]="null">-- Direction --</option>
+                    @for (d of directions; track d.id) {
+                      <option [ngValue]="d.id">{{ d.nom }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check"></i></button></div>
+                <div class="col-auto"><button type="button" class="btn btn-sm btn-outline-secondary" (click)="showSvcForm=false"><i class="bi bi-x"></i></button></div>
+              </div>
+            </form>
+          }
+          <div class="list-group">
+            @for (s of services; track s.id) {
+              <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ s.nom }}</strong>
+                  <span class="badge bg-secondary ms-2">{{ s.abbreviation }}</span>
+                  @if (s.directionNom) {
+                    <small class="text-muted ms-2">({{ s.directionNom }})</small>
+                  }
+                </div>
+                <div>
+                  <button class="btn btn-sm btn-outline-primary me-1" (click)="editSvc(s)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteSvc(s.id!)"><i class="bi bi-trash"></i></button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

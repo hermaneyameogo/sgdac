@@ -1,0 +1,95 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-earmark-text me-2"></i>Mes demandes</h2>
+    <div>
+      <a routerLink="/demandes/nouvelle-aa" class="btn btn-primary me-2">
+        <i class="bi bi-plus-circle me-1"></i> Absence
+      </a>
+      <a routerLink="/demandes/nouvelle-cg" class="btn btn-info-custom">
+        <i class="bi bi-plus-circle me-1"></i> Conges
+      </a>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Filtrer par type</label>
+          <select class="form-select" [(ngModel)]="filterType" (ngModelChange)="applyFilters()">
+            <option value="">Tous les types</option>
+            <option value="AA">Autorisation d'absence</option>
+            <option value="CG">Congés</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Filtrer par statut</label>
+          <select class="form-select" [(ngModel)]="filterStatut" (ngModelChange)="applyFilters()">
+            <option value="">Tous les statuts</option>
+            <option value="SOUMISE">Soumise</option>
+            <option value="EN_COURS">En cours</option>
+            <option value="ACCEPTEE">Acceptée</option>
+            <option value="REJETEE">Rejetée</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+  } @else {
+    <div class="card">
+      <div class="card-body">
+        @if (filteredDemandes.length === 0) {
+          <p class="text-muted text-center py-4">Aucune demande trouvée</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Identifiant</th>
+                  <th>Type</th>
+                  <th>Nombre de jours</th>
+                  <th>Date début</th>
+                  <th>Date fin</th>
+                  <th>Statut</th>
+                  <th>Soumise le</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of filteredDemandes; track d.id) {
+                  <tr>
+                    <td><code>{{ d.identifiant }}</code></td>
+                    <td>
+                      <span class="badge" [class]="d.typeDemande === 'AA' ? 'badge-type-absence' : 'badge-type-conges'">
+                        {{ d.typeDemande === 'AA' ? 'Absence' : 'Conges' }}
+                      </span>
+                    </td>
+                    <td>{{ d.nombreJours }}</td>
+                    <td>{{ d.dateDebut }}</td>
+                    <td>{{ d.dateFin }}</td>
+                    <td>
+                      <span class="badge" [class]="getStatutClass(d.statutDemandeur || '')">
+                        {{ getStatutLabel(d.statutDemandeur || '') }}
+                      </span>
+                    </td>
+                    <td>{{ d.dateSoumission | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>
+                      <a [routerLink]="['/demandes', d.id]" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

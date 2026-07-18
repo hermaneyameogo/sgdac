@@ -1,0 +1,76 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f1f5f9;
+  margin: 0;
+  padding: 0;
+}
+
+@import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css");
+
+:root {
+  --bs-primary: #1e3a5f;
+  --bs-primary-rgb: 30, 58, 95;
+  --bs-link-color: #1e3a5f;
+  --color-primary: #1e3a5f;
+  --color-primary-light: #3b82f6;
+  --color-sky: #7dd3fc;
+  --color-sky-light: #e0f2fe;
+  --color-accent: #0891b2;
+}
+
+.btn-primary {
+  background-color: #1e3a5f;
+  border-color: #1e3a5f;
+
+  &:hover, &:focus, &:active {
+    background-color: #0f2744;
+    border-color: #0f2744;
+  }
+}
+
+.bg-primary {
+  background-color: #1e3a5f !important;
+}
+
+.text-primary {
+  color: #1e3a5f !important;
+}
+
+a {
+  color: #1e3a5f;
+}
+
+::selection {
+  background: #bae6fd;
+  color: #0c4a6e;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(30, 58, 95, 0.03);
+}
+
+code {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 0.82rem;
+}

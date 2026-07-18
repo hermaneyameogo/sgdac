@@ -1,0 +1,88 @@
+.card {
+  border-radius: 14px;
+  border: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.card-header {
+  border-bottom: none;
+
+  h5 {
+    font-weight: 600;
+  }
+}
+
+.card-header-validation {
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  color: #0c4a6e;
+}
+
+.border-sky {
+  border: 2px solid #7dd3fc !important;
+}
+
+.badge-type-absence {
+  background: #ede9fe;
+  color: #6d28d9;
+  font-weight: 500;
+}
+
+.badge-type-conges {
+  background: #cffafe;
+  color: #0e7490;
+  font-weight: 500;
+}
+
+.statut-soumise {
+  background: #1e293b;
+  color: white;
+}
+.statut-en-cours {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.statut-acceptee {
+  background: #dcfce7;
+  color: #15803d;
+}
+.statut-rejetee {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.timeline {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e2e8f0;
+  }
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 40px;
+  padding-bottom: 20px;
+
+  .timeline-dot {
+    position: absolute;
+    left: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.7rem;
+  }
+
+  .timeline-content {
+    font-size: 0.9rem;
+  }
+}

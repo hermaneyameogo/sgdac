@@ -1,0 +1,276 @@
+<div class="dashboard-wrapper">
+
+  @if (loading) {
+    <div class="loading-screen">
+      <div class="spinner-grow text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-3 text-muted">Chargement du tableau de bord...</p>
+    </div>
+  } @else {
+
+    <!-- En-tete -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="page-title mb-1">
+          <i class="bi bi-speedometer2 me-2"></i>Tableau de bord
+        </h2>
+        <p class="text-muted mb-0">
+          @if (authService.hasRole('AGENT')) {
+            Vue agent - Suivi de vos demandes
+          } @else if (authService.hasRole('CHEF_SERVICE')) {
+            Vue Chef de Service - Validation et suivi
+          } @else if (authService.hasRole('DIRECTEUR')) {
+            Vue Directeur - Supervision et validation
+          } @else if (authService.hasRole('DIRECTEUR_GENERAL')) {
+            Vue Directeur General - Pilotage strategique
+          } @else if (authService.hasRole('SRH')) {
+            Vue SRH - Gestion des ressources humaines
+          } @else if (authService.hasRole('DRH')) {
+            Vue DRH - Controle et validation finale
+          } @else if (authService.hasRole('SG')) {
+            Vue SG - Controle de conformite
+          } @else if (authService.hasRole('MINISTRE')) {
+            Vue Ministre - Decision finale
+          } @else if (authService.hasRole('ADMIN')) {
+            Vue Administrateur - Gestion complete
+          }
+        </p>
+      </div>
+      @if (authService.isDemandeur() || authService.hasRole('ADMIN')) {
+        <div class="d-flex gap-2">
+          <a routerLink="/demandes/nouvelle-aa" class="btn btn-primary">
+            <i class="bi bi-calendar-minus me-1"></i> Absence
+          </a>
+          <a routerLink="/demandes/nouvelle-cg" class="btn btn-info-custom">
+            <i class="bi bi-calendar-event me-1"></i> Conges
+          </a>
+        </div>
+      }
+    </div>
+
+    @if (stats) {
+      <!-- Cartes de statistiques principales -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="stat-card stat-total">
+            <div class="stat-icon"><i class="bi bi-file-earmark-text"></i></div>
+            <div class="stat-value">{{ stats.totalDemandes }}</div>
+            <div class="stat-label">Total demandes</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card stat-soumises">
+            <div class="stat-icon"><i class="bi bi-send"></i></div>
+            <div class="stat-value">{{ stats.demandesSoumises }}</div>
+            <div class="stat-label">Soumises</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card stat-en-cours">
+            <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+            <div class="stat-value">{{ stats.demandesEnCours }}</div>
+            <div class="stat-label">En cours</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card stat-acceptees">
+            <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+            <div class="stat-value">{{ stats.demandesAcceptees }}</div>
+            <div class="stat-label">Acceptees</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ligne 2 : Rejetees + En attente + types -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-2 col-4">
+          <div class="stat-card-small stat-rejetees">
+            <div class="stat-value-sm">{{ stats.demandesRejetees }}</div>
+            <div class="stat-label-sm">Rejetees</div>
+          </div>
+        </div>
+        @if (authService.isValidateur() || authService.hasRole('ADMIN')) {
+          <div class="col-md-3 col-4">
+            <div class="stat-card-small stat-attente">
+              <div class="stat-value-sm">{{ stats.demandesEnAttenteValidation }}</div>
+              <div class="stat-label-sm">En attente validation</div>
+            </div>
+          </div>
+        }
+        <div class="col-md-2 col-4">
+          <div class="stat-card-small stat-absence">
+            <div class="stat-value-sm">{{ stats.demandesAA }}</div>
+            <div class="stat-label-sm">Absences</div>
+          </div>
+        </div>
+        <div class="col-md-2 col-4">
+          <div class="stat-card-small stat-conges">
+            <div class="stat-value-sm">{{ stats.demandesCG }}</div>
+            <div class="stat-label-sm">Conges</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de progression si applicable -->
+      @if (stats.totalDemandes > 0) {
+        <div class="card mb-4">
+          <div class="card-body py-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <small class="text-muted fw-semibold">Repartition des demandes</small>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar bg-success" role="progressbar"
+                   [style.width.%]="getPercent(stats.demandesAcceptees)"
+                   [attr.aria-valuenow]="stats.demandesAcceptees"
+                   aria-valuemin="0" [attr.aria-valuemax]="stats.totalDemandes">
+              </div>
+              <div class="progress-bar bg-warning" role="progressbar"
+                   [style.width.%]="getPercent(stats.demandesEnCours)"
+                   [attr.aria-valuenow]="stats.demandesEnCours"
+                   aria-valuemin="0" [attr.aria-valuemax]="stats.totalDemandes">
+              </div>
+              <div class="progress-bar bg-danger" role="progressbar"
+                   [style.width.%]="getPercent(stats.demandesRejetees)"
+                   [attr.aria-valuenow]="stats.demandesRejetees"
+                   aria-valuemin="0" [attr.aria-valuemax]="stats.totalDemandes">
+              </div>
+              <div class="progress-bar bg-secondary" role="progressbar"
+                   [style.width.%]="getPercent(stats.demandesSoumises)"
+                   [attr.aria-valuenow]="stats.demandesSoumises"
+                   aria-valuemin="0" [attr.aria-valuemax]="stats.totalDemandes">
+              </div>
+            </div>
+            <div class="d-flex gap-3 mt-2 flex-wrap">
+              <small><span class="badge bg-success">Acceptees</span> {{ getPercent(stats.demandesAcceptees) | number:'1.0-0' }}%</small>
+              <small><span class="badge bg-warning text-dark">En cours</span> {{ getPercent(stats.demandesEnCours) | number:'1.0-0' }}%</small>
+              <small><span class="badge bg-danger">Rejetees</span> {{ getPercent(stats.demandesRejetees) | number:'1.0-0' }}%</small>
+              <small><span class="badge bg-secondary">Soumises</span> {{ getPercent(stats.demandesSoumises) | number:'1.0-0' }}%</small>
+            </div>
+          </div>
+        </div>
+      }
+    }
+
+    <!-- Tableaux -->
+    <div class="row g-4">
+      <!-- Demandes en attente (validateurs) -->
+      @if (authService.isValidateur() || authService.hasRole('ADMIN')) {
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header card-header-attente d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">
+                <i class="bi bi-hourglass-split me-2"></i>Demandes en attente
+              </h5>
+              <a routerLink="/validation" class="btn btn-sm btn-light">Voir tout</a>
+            </div>
+            <div class="card-body">
+              @if (demandesEnAttente.length === 0) {
+                <div class="empty-state">
+                  <i class="bi bi-check-circle text-success"></i>
+                  <p class="mb-0">Aucune demande en attente</p>
+                </div>
+              } @else {
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Identifiant</th>
+                        <th>Type</th>
+                        <th>Demandeur</th>
+                        <th>Jours</th>
+                        <th class="text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (d of demandesEnAttente; track d.id) {
+                        <tr>
+                          <td><code>{{ d.identifiant }}</code></td>
+                          <td>
+                            <span class="badge" [class]="d.typeDemande === 'AA' ? 'badge-type-absence' : 'badge-type-conges'">
+                              {{ d.typeDemande === 'AA' ? 'Absence' : 'Conges' }}
+                            </span>
+                          </td>
+                          <td>{{ d.demandeurPrenom }} {{ d.demandeurNom }}</td>
+                          <td>{{ d.nombreJours }}</td>
+                          <td class="text-center">
+                            <a [routerLink]="['/demandes', d.id]" class="btn btn-sm btn-outline-primary me-1" title="Voir">
+                              <i class="bi bi-eye"></i>
+                            </a>
+                            <button class="btn btn-sm btn-outline-success me-1" (click)="valider(d.id!, 'ACCEPTER', d.identifiant!)" title="Accepter">
+                              <i class="bi bi-check-lg"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" (click)="valider(d.id!, 'REJETER', d.identifiant!)" title="Rejeter">
+                              <i class="bi bi-x-lg"></i>
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Mes dernieres demandes -->
+      <div [class]="authService.isValidateur() || authService.hasRole('ADMIN') ? 'col-lg-6' : 'col-lg-12'">
+        <div class="card">
+          <div class="card-header card-header-mes d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+              <i class="bi bi-file-earmark-text me-2"></i>Mes dernieres demandes
+            </h5>
+            <a routerLink="/mes-demandes" class="btn btn-sm btn-light">Voir tout</a>
+          </div>
+          <div class="card-body">
+            @if (mesDemandes.length === 0) {
+              <div class="empty-state">
+                <i class="bi bi-inbox text-muted"></i>
+                <p class="mb-0">Aucune demande</p>
+              </div>
+            } @else {
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Identifiant</th>
+                      <th>Type</th>
+                      <th>Jours</th>
+                      <th>Statut</th>
+                      <th class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (d of mesDemandes; track d.id) {
+                      <tr>
+                        <td><code>{{ d.identifiant }}</code></td>
+                        <td>
+                          <span class="badge" [class]="d.typeDemande === 'AA' ? 'badge-type-absence' : 'badge-type-conges'">
+                            {{ d.typeDemande === 'AA' ? 'Absence' : 'Conges' }}
+                          </span>
+                        </td>
+                        <td>{{ d.nombreJours }}</td>
+                        <td>
+                          <span class="badge" [class]="getStatutClass(d.statutDemandeur || '')">
+                            {{ getStatutLabel(d.statutDemandeur || '') }}
+                          </span>
+                        </td>
+                        <td class="text-center">
+                          <a [routerLink]="['/demandes', d.id]" class="btn btn-sm btn-outline-primary" title="Voir">
+                            <i class="bi bi-eye"></i>
+                          </a>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

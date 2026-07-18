@@ -1,0 +1,40 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="text-center mb-4">
+      <div class="login-logo">
+        <i class="bi bi-building"></i>
+      </div>
+      <h2 class="login-title">SGDAC</h2>
+      <p class="login-subtitle">Systeme de Gestion des Demandes<br>d'Autorisation et de Conges</p>
+      <p class="login-org">Direction Generale des Systemes d'Information</p>
+      <p class="login-org-sub">Ministere de l'Economie et des Finances</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label for="email" class="form-label">Adresse email</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input type="email" class="form-control" id="email" placeholder="email@sgdac.bf"
+                 [(ngModel)]="email" name="email" required>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="motDePasse" class="form-label">Mot de passe</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" class="form-control" id="motDePasse" placeholder="Mot de passe"
+                 [(ngModel)]="motDePasse" name="motDePasse" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-login w-100 btn-lg" [disabled]="loading">
+        @if (loading) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+        }
+        Connexion
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header" [class]="typeDemande === 'AA' ? 'card-header-absence' : 'card-header-conges'">
+          <h4 class="mb-0">
+            <i class="bi" [class]="typeDemande === 'AA' ? 'bi-calendar-minus' : 'bi-calendar-event'"></i>
+            {{ typeDemande === 'AA' ? 'Demande d\'Absence' : 'Demande de Congés' }}
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          <form (ngSubmit)="onSubmit()">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="nombreJours" class="form-label">Nombre de jours souhaité *</label>
+                <input type="number" class="form-control" id="nombreJours"
+                       [(ngModel)]="nombreJours" name="nombreJours"
+                       [max]="maxJours" min="1" required
+                       (ngModelChange)="calculerDateFin()">
+                <small class="text-muted">Maximum {{ maxJours }} jours</small>
+              </div>
+
+              <div class="col-md-4">
+                <label for="dateDebut" class="form-label">Date de début *</label>
+                <input type="date" class="form-control" id="dateDebut"
+                       [(ngModel)]="dateDebut" name="dateDebut"
+                       [min]="today" required
+                       (ngModelChange)="calculerDateFin()">
+              </div>
+
+              <div class="col-md-4">
+                <label for="dateFin" class="form-label">Date de fin *</label>
+                <input type="date" class="form-control" id="dateFin"
+                       [(ngModel)]="dateFin" name="dateFin"
+                       [min]="dateDebut" required>
+              </div>
+
+              @if (typeDemande === 'AA') {
+                <div class="col-12">
+                  <label for="motif" class="form-label">Motif *</label>
+                  <textarea class="form-control" id="motif" rows="3"
+                            [(ngModel)]="motif" name="motif" required
+                            placeholder="Indiquez le motif de votre absence"></textarea>
+                </div>
+              }
+
+              @if (typeDemande === 'CG') {
+                <div class="col-md-6">
+                  <label for="zoneJouissance" class="form-label">Pays de jouissance *</label>
+                  <input type="text" class="form-control" id="zoneJouissance"
+                         [(ngModel)]="zoneJouissance" name="zoneJouissance" required
+                         placeholder="Ex: Burkina Faso">
+                </div>
+              }
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+              <button type="submit" class="btn btn-primary" [disabled]="loading">
+                @if (loading) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                <i class="bi bi-send me-1"></i> Soumettre la demande
+              </button>
+              <button type="button" class="btn btn-outline-secondary" routerLink="/dashboard">
+                <i class="bi bi-arrow-left me-1"></i> Annuler
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
