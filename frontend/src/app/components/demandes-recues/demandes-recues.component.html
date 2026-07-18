@@ -1,0 +1,116 @@
+<div class="container py-4">
+  <h2 class="mb-4 page-title"><i class="bi bi-inbox me-2"></i>Demandes reçues</h2>
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <a class="nav-link" [class.active]="activeTab === 'en-attente'" (click)="switchTab('en-attente')" style="cursor:pointer">
+        <i class="bi bi-hourglass-split me-1"></i> En attente
+        <span class="badge bg-sky-dark ms-1">{{ demandesEnAttente.length }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" [class.active]="activeTab === 'historique'" (click)="switchTab('historique')" style="cursor:pointer">
+        <i class="bi bi-clock-history me-1"></i> Historique
+        <span class="badge bg-secondary ms-1">{{ demandesRecues.length }}</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Type de demande</label>
+          <select class="form-select" [(ngModel)]="filterType" (ngModelChange)="applyFilters()">
+            <option value="">Tous les types</option>
+            <option value="AA">Autorisation d'absence</option>
+            <option value="CG">Congés</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Statut</label>
+          <select class="form-select" [(ngModel)]="filterStatut" (ngModelChange)="applyFilters()">
+            <option value="">Tous les statuts</option>
+            <option value="SOUMISE">Soumise</option>
+            <option value="EN_COURS">En cours</option>
+            <option value="ACCEPTEE">Acceptée</option>
+            <option value="REJETEE">Rejetée</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+  } @else {
+    <div class="card">
+      <div class="card-body">
+        @if (displayedDemandes.length === 0) {
+          <div class="empty-state">
+            <i class="bi bi-check-circle text-success"></i>
+            <p class="mb-0">Aucune demande à traiter</p>
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Identifiant</th>
+                  <th>Type</th>
+                  <th>Demandeur</th>
+                  <th>Direction / Service</th>
+                  <th>Jours</th>
+                  <th>Statut</th>
+                  <th>Soumise le</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of displayedDemandes; track d.id) {
+                  <tr [class.table-row-pending]="activeTab === 'en-attente'">
+                    <td><code>{{ d.identifiant }}</code></td>
+                    <td>
+                      <span class="badge" [class]="d.typeDemande === 'AA' ? 'badge-type-absence' : 'badge-type-conges'">
+                        {{ d.typeDemande === 'AA' ? 'Absence' : 'Congés' }}
+                      </span>
+                    </td>
+                    <td>{{ d.demandeurPrenom }} {{ d.demandeurNom }}</td>
+                    <td>
+                      <small class="text-muted">
+                        @if (d.demandeurDirection) { {{ d.demandeurDirection }} }
+                        @if (d.demandeurService) { / {{ d.demandeurService }} }
+                      </small>
+                    </td>
+                    <td>{{ d.nombreJours }}</td>
+                    <td>
+                      <span class="badge" [class]="getStatutClass(d.statutDemandeur || '')">
+                        {{ getStatutLabel(d.statutDemandeur || '') }}
+                      </span>
+                    </td>
+                    <td>{{ d.dateSoumission | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td class="text-center">
+                      <a [routerLink]="['/demandes', d.id]" class="btn btn-sm btn-outline-primary me-1" title="Voir">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                      @if (activeTab === 'en-attente' && isPending(d)) {
+                        <button class="btn btn-sm btn-outline-success me-1" (click)="valider(d.id!, 'ACCEPTER', d.identifiant!)" title="Accepter">
+                          <i class="bi bi-check-lg"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" (click)="valider(d.id!, 'REJETER', d.identifiant!)" title="Rejeter">
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

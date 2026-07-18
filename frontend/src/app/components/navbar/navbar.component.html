@@ -2,7 +2,10 @@
   <div class="container-fluid px-3">
     <a class="navbar-brand d-flex align-items-center" routerLink="/dashboard" (click)="closeMenus()">
       <div class="brand-logo">
-        <i class="bi bi-building"></i>
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
+          <path d="M9 28 Q9 11 19 11 Q29 11 25 19 Q21 27 13 27 Q19 27 23 31 Q27 35 33 29"
+                stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
       </div>
       <div class="brand-text-wrap ms-2">
         <span class="brand-text">SGDAC</span>
@@ -22,6 +25,13 @@
           </a>
         </li>
         @if (authService.isDemandeur() || authService.hasRole('ADMIN')) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/mes-demandes" routerLinkActive="active" (click)="closeMenus()">
+              <i class="bi bi-file-earmark-text me-1"></i> Mes Demandes
+            </a>
+          </li>
+        }
+        @if (authService.isDemandeur() || authService.hasRole('ADMIN')) {
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" (click)="toggleMenu('demandes'); $event.stopPropagation()" style="cursor:pointer">
               <i class="bi bi-plus-circle me-1"></i> Nouvelle Demande
@@ -32,10 +42,17 @@
                   <i class="bi bi-calendar-minus me-2"></i>Autorisation d'absence
                 </a></li>
                 <li><a class="dropdown-item" routerLink="/demandes/nouvelle-cg" (click)="closeMenus()">
-                  <i class="bi bi-calendar-event me-2"></i>Demande de conges
+                  <i class="bi bi-calendar-event me-2"></i>Demande de congés
                 </a></li>
               </ul>
             }
+          </li>
+        }
+        @if (authService.isValidateur() || authService.hasRole('ADMIN')) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/demandes-recues" routerLinkActive="active" (click)="closeMenus()">
+              <i class="bi bi-inbox me-1"></i> Demandes reçues
+            </a>
           </li>
         }
         @if (authService.isValidateur() || authService.hasRole('ADMIN')) {

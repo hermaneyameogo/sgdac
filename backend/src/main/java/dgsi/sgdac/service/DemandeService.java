@@ -127,6 +127,17 @@ public class DemandeService {
                 .collect(Collectors.toList());
     }
 
+    public List<DemandeDTO> getDemandesRecues(String emailUtilisateur) {
+        Utilisateur user = utilisateurRepository.findByEmail(emailUtilisateur)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        List<Demande> fromHistorique = historiqueRepository.findDemandesByValidateurId(user.getId());
+
+        return fromHistorique.stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
     private String genererIdentifiant(TypeDemande type) {
         String prefixe = type == TypeDemande.AA ? "AA" : "CG";
         String annee = String.valueOf(Year.now().getValue());

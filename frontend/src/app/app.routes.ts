@@ -38,6 +38,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'demandes-recues',
+    loadComponent: () => import('./components/demandes-recues/demandes-recues.component').then(m => m.DemandesRecuesComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'admin/utilisateurs',
     loadComponent: () => import('./components/admin/admin-utilisateurs.component').then(m => m.AdminUtilisateursComponent),
     canActivate: [authGuard, adminGuard]

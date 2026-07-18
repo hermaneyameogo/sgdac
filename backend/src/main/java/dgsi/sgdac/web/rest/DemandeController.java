@@ -70,6 +70,11 @@ public class DemandeController {
         return ResponseEntity.ok(workflowService.getDemandesEnAttente(authentication.getName()));
     }
 
+    @GetMapping("/recues")
+    public ResponseEntity<List<DemandeDTO>> getDemandesRecues(Authentication authentication) {
+        return ResponseEntity.ok(demandeService.getDemandesRecues(authentication.getName()));
+    }
+
     @PostMapping("/{id}/valider")
     public ResponseEntity<DemandeDTO> validerDemande(@PathVariable Long id,
                                                      @Valid @RequestBody ValidationDTO dto,

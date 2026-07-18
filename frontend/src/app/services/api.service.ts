@@ -103,6 +103,10 @@ export class ApiService {
     return this.http.get<Demande[]>(`${this.apiUrl}/demandes/en-attente`);
   }
 
+  getDemandesRecues(): Observable<Demande[]> {
+    return this.http.get<Demande[]>(`${this.apiUrl}/demandes/recues`);
+  }
+
   validerDemande(id: number, dto: ValidationDTO): Observable<Demande> {
     return this.http.post<Demande>(`${this.apiUrl}/demandes/${id}/valider`, dto);
   }
